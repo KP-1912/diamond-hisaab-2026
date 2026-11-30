@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="gu">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f766e">
+  <meta name="description" content="Track daily diamond pieces, payments received and remaining balance, month by month.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Diamond Hisab">
+  <title>ડાયમંડ હિસાબ</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <img src="icons/icon.svg" alt="" width="32" height="32">
+      <span data-i18n="appName">ડાયમંડ હિસાબ</span>
+    </div>
+    <div class="top-actions">
+      <span class="rate-badge" id="rateBadge">₹9 / નંગ</span>
+      <button class="lang-btn" id="langBtn" type="button" aria-label="Change language">English</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- ============ DAY VIEW ============ -->
+    <section id="view-day" class="view active" aria-label="Day entry">
+      <div class="hero">
+        <div class="hero-top">
+          <span class="hero-month" id="heroMonth"></span>
+          <span class="hero-tag" data-i18n="monthHisab">મહિનાનો હિસાબ</span>
+        </div>
+        <div class="hero-label" data-i18n="monthRemaining">આ મહિનાની બાકી (લેવાના)</div>
+        <div class="hero-big" id="sumRemaining">₹0</div>
+        <div class="hero-row">
+          <div><span data-i18n="diamonds">હીરા</span><b id="sumPcs">0</b></div>
+          <div><span data-i18n="earned">કમાણી</span><b id="sumEarned">₹0</b></div>
+          <div><span data-i18n="received">મળેલ</span><b id="sumPaid">₹0</b></div>
+        </div>
+        <div class="hero-carry" id="heroCarry" hidden></div>
+      </div>
+
+      <div class="datebar">
+        <button class="icon-btn" id="prevDay" aria-label="Previous day">&#8249;</button>
+        <label class="date-pill">
+          <span class="date-ico" aria-hidden="true">📅</span>
+          <span id="dateLabel"></span>
+          <input type="date" id="dateInput" aria-label="Pick date">
+        </label>
+        <button class="icon-btn" id="nextDay" aria-label="Next day">&#8250;</button>
+      </div>
+      <div class="today-row"><button class="chip" id="todayBtn" data-i18n="goToday" hidden>આજે જાઓ</button></div>
+
+      <div class="card entry-card">
+        <div class="seg" role="tablist">
+          <button type="button" data-mode="pcs" class="on" role="tab" data-i18n="tabAddPcs">💎 હીરા ઉમેરો</button>
+          <button type="button" data-mode="pay" role="tab" data-i18n="tabAddPay">₹ પૈસા મળ્યા</button>
+        </div>
+        <form id="addForm" autocomplete="off" novalidate>
+          <div id="pcsFields">
+            <input id="pcsInput" class="big-input" type="number" inputmode="numeric" min="1" step="1" data-i18n-ph="phPcs" placeholder="નંગ, દા.ત. 100">
+            <div class="hint" id="pcsHint"></div>
+          </div>
+          <div id="payFields" hidden>
+            <input id="payInput" class="big-input" type="number" inputmode="decimal" min="0" step="any" data-i18n-ph="phPay" placeholder="રકમ ₹, દા.ત. 400">
+            <input id="payNote" class="input" type="text" maxlength="60" data-i18n-ph="phNote" placeholder="નોંધ">
+          </div>
+          <button type="submit" class="primary" id="addBtn">હીરા ઉમેરો</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2 data-i18n="daySummary">દિવસનો હિસાબ</h2></div>
+        <div class="tiles">
+          <div class="tile t-pcs"><span data-i18n="diamonds">હીરા</span><b id="dPcs">0</b></div>
+          <div class="tile t-amt"><span data-i18n="amount">રકમ</span><b id="dAmount">₹0</b></div>
+          <div class="tile t-paid"><span data-i18n="receivedToday">આજે મળેલ</span><b id="dPaid">₹0</b></div>
+          <div class="tile t-bal"><span data-i18n="dayBalance">દિવસની બાકી</span><b id="dBal">₹0</b></div>
+        </div>
+        <ul class="list" id="dayList"></ul>
+      </div>
+    </section>
+
+    <!-- ============ REPORT VIEW ============ -->
+    <section id="view-report" class="view" aria-label="Month report">
+      <div class="datebar">
+        <button class="icon-btn" id="prevMonth" aria-label="Previous month">&#8249;</button>
+        <div class="date-pill month-pill" id="monthLabel"></div>
+        <button class="icon-btn" id="nextMonth" aria-label="Next month">&#8250;</button>
+      </div>
+
+      <div class="hero hero-sm">
+        <div class="hero-label" data-i18n="monthRemaining">આ મહિનાની બાકી (લેવાના)</div>
+        <div class="hero-big" id="mBal">₹0</div>
+        <div class="hero-row">
+          <div><span data-i18n="diamonds">હીરા</span><b id="mPcs">0</b></div>
+          <div><span data-i18n="earned">કમાણી</span><b id="mEarned">₹0</b></div>
+          <div><span data-i18n="received">મળેલ</span><b id="mPaid">₹0</b></div>
+        </div>
+        <div class="hero-carry" id="mCarry" hidden></div>
+      </div>
+
+      <div class="card table-card">
+        <div class="card-head pad-head">
+          <h2 data-i18n="dayWise">દિવસ મુજબ હિસાબ</h2>
+          <button class="ghost small-ghost" id="shareBtn" data-i18n="share">શેર કરો</button>
+        </div>
+        <div class="table-wrap">
+          <table class="report">
+            <thead>
+              <tr><th data-i18n="colDate">તારીખ</th><th class="r" data-i18n="colPcs">નંગ</th><th class="r" data-i18n="amount">રકમ</th><th class="r" data-i18n="received">મળેલ</th><th class="r" data-i18n="colRemaining">બાકી</th></tr>
+            </thead>
+            <tbody id="reportBody"></tbody>
+            <tfoot id="reportFoot"></tfoot>
+          </table>
+        </div>
+        <p class="muted small pad" data-i18n="reportHelp"></p>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2 data-i18n="allMonths">બધા મહિના</h2></div>
+        <ul class="month-list" id="monthList"></ul>
+      </div>
+    </section>
+
+    <!-- ============ SETTINGS VIEW ============ -->
+    <section id="view-settings" class="view" aria-label="Settings">
+      <div class="card">
+        <div class="card-head"><h2 data-i18n="rateTitle">એક હીરાનો ભાવ</h2></div>
+        <form id="rateForm" class="inline-form">
+          <div class="prefix-input"><span class="prefix">₹</span>
+            <input id="rateInput" class="input" type="number" inputmode="decimal" min="0" step="any"></div>
+          <button class="primary small-btn" type="submit" data-i18n="save">સેવ કરો</button>
+        </form>
+        <p class="muted small" data-i18n="rateHelp"></p>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2 data-i18n="langTitle">ભાષા</h2></div>
+        <div class="seg lang-seg">
+          <button type="button" data-lang="gu">ગુજરાતી</button>
+          <button type="button" data-lang="en">English</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2 data-i18n="backupTitle">બેકઅપ અને એક્સપોર્ટ</h2></div>
+        <p class="muted small" data-i18n="backupHelp"></p>
+        <div class="btn-col">
+          <button class="ghost row-btn" id="exportCsv"><span aria-hidden="true">📄</span><span data-i18n="exportCsv"></span></button>
+          <button class="ghost row-btn" id="backupBtn"><span aria-hidden="true">💾</span><span data-i18n="backupBtn"></span></button>
+          <label class="ghost row-btn file-btn"><span aria-hidden="true">📂</span><span data-i18n="restoreBtn"></span>
+            <input type="file" id="restoreInput" accept="application/json,.json" hidden>
+          </label>
+        </div>
+      </div>
+
+      <div class="card danger-card">
+        <div class="card-head"><h2 data-i18n="dangerTitle">સાવધાન</h2></div>
+        <button class="danger" id="clearBtn" data-i18n="clearBtn">બધો ડેટા કાઢી નાખો</button>
+      </div>
+      <p class="muted small center" data-i18n="footer"></p>
+    </section>
+  </main>
+
+  <nav class="tabbar" aria-label="Main">
+    <button data-view="day" class="on"><span class="ti">📅</span><span data-i18n="navDay">દિવસ</span></button>
+    <button data-view="report"><span class="ti">📊</span><span data-i18n="navReport">મહિનો</span></button>
+    <button data-view="settings"><span class="ti">⚙️</span><span data-i18n="navSettings">સેટિંગ</span></button>
+  </nav>
+
+  <dialog id="editDlg">
+    <form method="dialog" id="editForm">
+      <h3 id="editTitle"></h3>
+      <label class="field"><span data-i18n="colDate">તારીખ</span><input type="date" id="editDate" class="input" required></label>
+      <label class="field"><span id="editL1"></span><input id="editV1" class="input" type="number" step="any" min="0" required></label>
+      <label class="field"><span id="editL2"></span><input id="editV2" class="input"></label>
+      <div class="dlg-actions">
+        <button type="button" class="danger-link" id="editDelete" data-i18n="delete">કાઢી નાખો</button>
+        <span class="spacer"></span>
+        <button type="button" class="ghost" id="editCancel" data-i18n="cancel">રદ કરો</button>
+        <button type="submit" class="primary small-btn" id="editSave" data-i18n="save">સેવ કરો</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="pwDlg" class="pw-dlg">
+    <form id="pwForm" method="dialog" novalidate>
+      <div class="pw-icon" aria-hidden="true">🔒</div>
+      <h3 id="pwTitle"></h3>
+      <p class="pw-msg" id="pwMsg"></p>
+      <div class="pw-detail" id="pwDetail" hidden></div>
+      <label class="field"><span data-i18n="pwLabel">પાસવર્ડ</span>
+        <span class="pw-wrap">
+          <input id="pwInput" class="input" type="password" autocomplete="off" autocapitalize="off" spellcheck="false">
+          <button type="button" class="pw-eye" id="pwShow" aria-label="Show password">👁</button>
+        </span>
+      </label>
+      <div class="pw-err" id="pwErr" role="alert"></div>
+      <div class="dlg-actions">
+        <span class="spacer"></span>
+        <button type="button" class="ghost" id="pwCancel" data-i18n="cancel">રદ કરો</button>
+        <button type="submit" class="danger-solid" id="pwOk"></button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <span id="toastMsg"></span>
+    <button id="toastAction" hidden></button>
+  </div>
+
+  <script src="lock.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
